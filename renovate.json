@@ -8,9 +8,12 @@
   "schedule": ["before 4am on Monday"],
   "prConcurrentLimit": 2,
   "prHourlyLimit": 1,
+  "ignorePaths": [
+    "legacy/**"
+  ],
   "packageRules": [
     {
-      "matchPackagePrefixes": ["androidx.xr."],
+      "matchPackageNames": ["/^androidx\\.xr\\./"],
       "enabled": false
     },
     {
@@ -27,6 +30,14 @@
         "dev.gitlive:firebase-*"
       ],
       "allowedVersions": "<3.0.0"
+    },
+    {
+      "matchDatasources": ["maven"],
+      "registryUrls": [
+        "https://dl.google.com/dl/android/maven2/",
+        "https://maven-central.storage-download.googleapis.com/maven2/",
+        "https://plugins.gradle.org/m2/"
+      ]
     }
   ]
 }
