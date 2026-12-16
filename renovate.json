@@ -39,5 +39,25 @@
         "https://plugins.gradle.org/m2/"
       ]
     }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^README\\.md$/"],
+      "matchStrings": [
+        "img\\.shields\\.io/badge/kotlin-(?<currentValue>[\\d.]+)-purple"
+      ],
+      "depNameTemplate": "org.jetbrains.kotlin:kotlin-stdlib",
+      "datasourceTemplate": "maven"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^README\\.md$/"],
+      "matchStrings": [
+        "img\\.shields\\.io/badge/Compose%20Multiplatform-v(?<currentValue>[\\d.]+)-blue"
+      ],
+      "depNameTemplate": "org.jetbrains.compose.runtime:runtime",
+      "datasourceTemplate": "maven"
+    }
   ]
 }
