@@ -1,3 +1,10 @@
+## [0.18.7](https://github.com/lackary/omnihub/compare/v0.18.6...v0.18.7) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** update non-major updates (patch & minor) ([5341860](https://github.com/lackary/omnihub/commit/5341860fb027d71225fb0e5af3b756c08ebd19ea))
+
 ## [0.18.6](https://github.com/lackary/omnihub/compare/v0.18.5...v0.18.6) (2026-11-16)
 
 
