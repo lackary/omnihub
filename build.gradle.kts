@@ -1,3 +1,5 @@
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnLockMismatchReport
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
@@ -31,6 +33,25 @@ plugins.withType<YarnPlugin> {
         yarnLockMismatchReportProperty.set(YarnLockMismatchReport.WARNING)
         yarnLockAutoReplaceProperty.set(true)
     }
+}
+
+// Workaround for KT-82693 / KT-92901: prevent concurrent Yarn invocations (--mutex network)
+// from causing kotlinWasmNpmInstall to exit 0 silently without writing build/wasm/yarn.lock.
+abstract class YarnMutexService : BuildService<BuildServiceParameters.None>
+
+val yarnMutex = gradle.sharedServices.registerIfAbsent("yarnMutex", YarnMutexService::class.java) {
+    maxParallelUsages.set(1)
+}
+
+tasks.matching {
+    it.name in setOf(
+        "kotlinNpmInstall",
+        "kotlinWasmNpmInstall",
+        "kotlinToolingSetup",
+        "kotlinWasmToolingSetup"
+    )
+}.configureEach {
+    usesService(yarnMutex)
 }
 
 subprojects {

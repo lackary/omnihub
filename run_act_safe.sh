@@ -102,31 +102,35 @@ fi
 
 # Self-Hosted Mode Configuration: Map runner environments to local host execution
 unset ANDROID_PREFS_ROOT
-ACT_COMMON_ARGS="--platform macos-latest=-self-hosted \
---platform macos-26=-self-hosted \
---platform ubuntu-latest=-self-hosted \
---env ACT=true \
---env ANDROID_PREFS_ROOT= \
---secret-file \"$RUN_SECRETS\" \
---artifact-server-path \"$ARTIFACT_PATH\" \
---cache-server-path \"$CACHE_PATH\" \
-$VERBOSE_FLAG"
+ACT_COMMON_ARGS=(
+    --platform macos-latest=-self-hosted
+    --platform macos-26=-self-hosted
+    --platform ubuntu-latest=-self-hosted
+    --env ACT=true
+    --env ANDROID_PREFS_ROOT=
+    --secret-file "$RUN_SECRETS"
+    --artifact-server-path "$ARTIFACT_PATH"
+    --cache-server-path "$CACHE_PATH"
+)
+if [ -n "$VERBOSE_FLAG" ]; then
+    ACT_COMMON_ARGS+=("$VERBOSE_FLAG")
+fi
 
 echo ""
 echo "------------------------------------------"
 
 if [ "$choice" == "1" ]; then
     echo "🔵 Running: Full Continuous Integration..."
-    CMD="act push -W .github/workflows/ci.yml $ACT_COMMON_ARGS"
-    echo "👉 Executing: $CMD"
-    eval "$CMD 2>&1 | tee $LOG_FILE"
+    CMD=(act push -W .github/workflows/ci.yml "${ACT_COMMON_ARGS[@]}")
+    echo "👉 Executing: ${CMD[*]}"
+    "${CMD[@]}" 2>&1 | tee "$LOG_FILE"
     ACT_EXIT_CODE=${PIPESTATUS[0]}
 
 elif [ "$choice" == "2" ]; then
     echo "🔵 Running: KMP Unit Tests Only (-j test)..."
-    CMD="act push -W .github/workflows/ci.yml -j test $ACT_COMMON_ARGS"
-    echo "👉 Executing: $CMD"
-    eval "$CMD 2>&1 | tee $LOG_FILE"
+    CMD=(act push -W .github/workflows/ci.yml -j test "${ACT_COMMON_ARGS[@]}")
+    echo "👉 Executing: ${CMD[*]}"
+    "${CMD[@]}" 2>&1 | tee "$LOG_FILE"
     ACT_EXIT_CODE=${PIPESTATUS[0]}
 
 elif [ "$choice" == "3" ]; then
@@ -140,9 +144,9 @@ elif [ "$choice" == "3" ]; then
         exit 0
     fi
 
-    CMD="act push -W .github/workflows/release.yml $ACT_COMMON_ARGS"
-    echo "👉 Executing: $CMD"
-    eval "$CMD 2>&1 | tee $LOG_FILE"
+    CMD=(act push -W .github/workflows/release.yml "${ACT_COMMON_ARGS[@]}")
+    echo "👉 Executing: ${CMD[*]}"
+    "${CMD[@]}" 2>&1 | tee "$LOG_FILE"
     ACT_EXIT_CODE=${PIPESTATUS[0]}
 
 elif [ "$choice" == "4" ]; then
